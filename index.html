@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080713">
+  <meta name="description" content="把照片挂进一棵闪闪发光的圣诞树，用鼠标或手势探索照片星河。">
+  <title>圣诞星愿树 · Merry Christmas</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23130e25%27/%3E%3Cpath d=%27M12 3c1 5 3 7 9 9-6 2-8 4-9 9-1-5-3-7-9-9 6-2 8-4 9-9Z%27 fill=%27%23ffe7c9%27/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+  <script type="module" src="./music.js"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.5c.9 5.5 3.1 7.7 8.5 9.5-5.4 1.8-7.6 4-8.5 9.5-.9-5.5-3.1-7.7-8.5-9.5 5.4-1.8 7.6-4 8.5-9.5Z"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 2.5v3m-1.5-1.5h3M12 6.5c-1.4 1.3-3.6 2.6-4.9 3.6-1 .8.6 1.2 2.2 1.4 3.5.5 8.8 1.2 8 2.5-1 1.6-9.6 1.5-12.1 3.4-2.8 2.1 12 1.5 13.5 3.6"/></symbol>
+    <symbol id="i-mouse" viewBox="0 0 24 24"><rect x="6.5" y="3.5" width="11" height="17" rx="5.5"/><path d="M12 7v3"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 12V6a1.5 1.5 0 0 1 3 0v4.5-6a1.5 1.5 0 0 1 3 0v6-4a1.5 1.5 0 0 1 3 0v5-2a1.5 1.5 0 0 1 3 0v5.4a6.1 6.1 0 0 1-6.1 6.1H12c-1.8 0-3-1-4-2.2l-3.5-4.2a1.6 1.6 0 0 1 2.2-2.3L8 13"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M13 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6M4 16l5-5 4 4 2-2 2 2"/><circle cx="15" cy="8" r="1"/><path d="M18 18h6m-3-3v6"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 6h4l1.5-2h5L16 6h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  </svg>
+
+  <main id="experience" aria-label="圣诞星愿树">
+    <div class="scene" id="scene" aria-label="可以拖动旋转的圣诞树">
+      <canvas id="particles" aria-hidden="true"></canvas>
+      <canvas id="effects" aria-hidden="true"></canvas>
+      <div id="photos" class="photos" role="group" aria-label="树上的照片"></div>
+    </div>
+
+    <header class="masthead">
+      <div class="brand-row">
+        <a class="holiday-back" href="https://hanluo25th.top/">站主主页</a>
+        <div class="brand"><svg aria-hidden="true"><use href="#i-tree"/></svg><span>圣诞星愿树</span></div>
+      </div>
+      <div class="calendar" id="calendar"></div>
+    </header>
+
+    <div class="soundtrack">
+      <button id="music-menu" class="music-menu" type="button" aria-expanded="false" aria-controls="music-panel">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12M9 9l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2.4"/><ellipse cx="17" cy="16" rx="3" ry="2.4"/></svg>
+        音乐
+      </button>
+      <section id="music-panel" class="music-panel" aria-label="背景音乐" data-default-src="" data-default-name="" hidden>
+        <p class="music-source" id="music-source" hidden></p>
+        <p class="music-track" id="music-track">尚未选择音乐</p>
+        <p class="music-local">本机选曲只在此页面播放。</p>
+        <div class="music-actions">
+          <button id="music-choose" type="button">选择音乐</button>
+          <button id="music-play" type="button" disabled>播放</button>
+          <button id="music-remove" type="button" hidden>移除</button>
+        </div>
+        <input id="music-input" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.ogg,.opus" hidden>
+        <p id="music-status" class="music-status" role="status"></p>
+      </section>
+    </div>
+
+    <section class="controls" aria-label="旋转方式">
+      <div class="mode-picker" role="group" aria-label="选择控制方式">
+        <button id="mouse-mode" type="button" aria-pressed="true"><svg aria-hidden="true"><use href="#i-mouse"/></svg><span id="mouse-label">鼠标</span></button>
+        <button id="gesture-mode" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-hand"/></svg>手势</button>
+      </div>
+      <div id="mouse-guide" class="mouse-guide">
+        <span id="rotation-hint">拖动旋转</span><span class="guide-divider"></span><span>点击照片放大</span>
+      </div>
+      <div id="gesture-guide" class="gesture-guide" hidden>
+        <div class="hand-preview">
+          <canvas id="hand-landmarks" aria-hidden="true"></canvas>
+          <p id="camera-status" role="status"><svg aria-hidden="true"><use href="#i-camera"/></svg><span></span></p>
+        </div>
+        <dl class="gesture-steps">
+          <div><dt>张开手掌</dt><dd>散开星河</dd></div>
+          <div><dt>握拳</dt><dd>聚成圣诞树</dd></div>
+          <div><dt>捏合 / 松开</dt><dd>拿起 / 放回照片</dd></div>
+          <div><dt>左右移动</dt><dd>旋转视角</dd></div>
+          <div><dt>移到一侧停留</dt><dd>持续旋转</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="greeting" aria-label="Merry Christmas">
+      <h1 aria-hidden="true"><span>Merry</span><span>Christmas</span></h1>
+      <p>把这一年的回忆，挂进星光里。</p>
+    </section>
+
+    <div class="dock">
+      <div class="dock-actions" role="group" aria-label="场景与照片">
+        <button id="shape-toggle" class="pill" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-star"/></svg><span>散开星河</span></button>
+        <button id="upload" class="pill pill-primary" type="button"><svg aria-hidden="true"><use href="#i-upload"/></svg><span>上传照片</span></button>
+        <button id="open-postcard" class="pill icon-only" type="button" aria-label="保存贺卡" title="保存贺卡"><svg aria-hidden="true"><use href="#i-save"/></svg></button>
+        <button id="fullscreen" class="pill icon-only" type="button" aria-label="全屏" title="全屏"><svg aria-hidden="true"><use href="#i-expand"/></svg></button>
+      </div>
+      <div class="album-info"><span id="photo-count"></span><button id="reset-photos" type="button" hidden>恢复示例</button></div>
+    </div>
+
+    <input id="photo-input" type="file" accept="image/*,.heic,.heif" multiple hidden>
+    <video id="camera" class="camera-source" playsinline muted aria-hidden="true"></video>
+    <div class="drop-indicator" aria-hidden="true"><svg><use href="#i-upload"/></svg><span>放下照片，挂进星愿树</span></div>
+    <p class="notice" id="notice" role="status" hidden></p>
+    <noscript><p class="notice">请启用 JavaScript 查看圣诞星愿树。</p></noscript>
+  </main>
+
+  <dialog id="postcard-dialog" aria-labelledby="postcard-title">
+    <div class="postcard-heading">
+      <h2 id="postcard-title">保存圣诞贺卡</h2>
+      <button id="close-postcard" type="button" aria-label="关闭"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="postcard-options">
+      <button id="create-gif" type="button"><strong>生成 GIF 动图</strong><small>4 秒 · 无声循环</small></button>
+      <button id="create-video" type="button" hidden><strong>生成短视频</strong><small>可带背景音乐</small></button>
+    </div>
+    <p id="postcard-status" role="status"></p>
+    <div class="postcard-result" hidden>
+      <a id="postcard-download" class="pill pill-primary">下载文件</a>
+      <button id="postcard-share" class="pill" type="button" hidden>分享</button>
+    </div>
+  </dialog>
+
+  <dialog id="photo-dialog" aria-labelledby="photo-caption">
+    <div class="focus-card">
+      <img id="photo-large" alt="">
+      <div class="focus-caption"><p id="photo-caption"></p><button id="close-photo" type="button" aria-label="放回照片" title="放回照片"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    </div>
+  </dialog>
+</body>
+</html>

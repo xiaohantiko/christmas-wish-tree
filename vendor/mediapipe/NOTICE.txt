@@ -1,0 +1,9 @@
+Google MediaPipe Vision Tasks 0.10.32
+Copyright The MediaPipe Authors
+License: Apache License 2.0 (see LICENSE.txt)
+Source: https://github.com/google-ai-edge/mediapipe/tree/v0.10.32
+Package: https://registry.npmjs.org/@mediapipe/tasks-vision/-/tasks-vision-0.10.32.tgz
+
+Google MediaPipe Hand Landmarker model, float16, version 1
+Source: https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
+Documentation: https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker
